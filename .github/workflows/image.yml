@@ -3,7 +3,7 @@ run-name: image (${{ github.ref_name }})
 
 on:
   push:
-    branches: [release-dev]
+    branches: [release-dev, 'feat/**']
     tags: ["v*-p*"]
 
 permissions:
