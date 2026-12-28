@@ -70,6 +70,10 @@ func (dummyPathManager) APIForwardDestsGet(string, uuid.UUID) (*defs.APIForwardD
 	panic("unused")
 }
 
+func (dummyPathManager) APIPublishRefusalsGet(string) (*defs.APIPublishRefusal, error) {
+	panic("unused")
+}
+
 func (dummyPathManager) APIStaticSourcesGet(string) (*defs.APIStaticSource, error) {
 	panic("unused")
 }
@@ -403,6 +407,10 @@ func (emptyPathManager) APIForwardDestsList(string) (*defs.APIForwardDestList, e
 }
 
 func (emptyPathManager) APIForwardDestsGet(string, uuid.UUID) (*defs.APIForwardDest, error) {
+	panic("unused")
+}
+
+func (emptyPathManager) APIPublishRefusalsGet(string) (*defs.APIPublishRefusal, error) {
 	panic("unused")
 }
 

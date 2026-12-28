@@ -171,6 +171,10 @@ var structs = []struct {
 		typ:          reflect.TypeOf(defs.APIForwardDestTypeSpecificWebRTC{}),
 	},
 	{
+		externalName: "PublishRefusal",
+		typ:          reflect.TypeOf(defs.APIPublishRefusal{}),
+	},
+	{
 		externalName: "Recording",
 		typ:          reflect.TypeOf(defs.APIRecording{}),
 	},

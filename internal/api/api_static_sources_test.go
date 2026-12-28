@@ -34,6 +34,10 @@ func (*testStaticSourcesPathManager) APIForwardDestsGet(string, uuid.UUID) (*def
 	return nil, conf.ErrPathNotFound
 }
 
+func (*testStaticSourcesPathManager) APIPublishRefusalsGet(string) (*defs.APIPublishRefusal, error) {
+	panic("unused")
+}
+
 func (m *testStaticSourcesPathManager) APIStaticSourcesGet(path string) (*defs.APIStaticSource, error) {
 	switch path {
 	case "my/nested/stream":

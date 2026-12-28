@@ -95,6 +95,7 @@ type pathManager struct {
 	wg        sync.WaitGroup
 	hlsServer *hls.Server
 	paths     map[string]*path
+	refusals  publishRefusals
 
 	// in
 	chReloadConf          chan map[string]*conf.Path
@@ -586,6 +587,9 @@ func (pm *pathManager) FindPathConf(req defs.PathFindPathConfReq) (*defs.PathFin
 			if terr, ok := errors.AsType[*auth.Error](res.Err); ok && !terr.AskCredentials {
 				auth.LogAndDelayError(req.Author, terr)
 			}
+			if req.AccessRequest.Publish {
+				pm.refusals.add(req.AccessRequest.Name, res.Err)
+			}
 			return nil, res.Err
 		}
 
@@ -632,11 +636,13 @@ func (pm *pathManager) AddPublisher(req defs.PathAddPublisherReq) (*defs.PathAdd
 			if terr, ok := errors.AsType[*auth.Error](res1.Err); ok && !terr.AskCredentials {
 				auth.LogAndDelayError(req.Author, terr)
 			}
+			pm.refusals.add(req.AccessRequest.Name, res1.Err)
 			return nil, res1.Err
 		}
 
 		res2, err := res1.Path.(*path).addPublisher(req)
 		if err != nil {
+			pm.refusals.add(req.AccessRequest.Name, err)
 			return nil, err
 		}
 
@@ -814,4 +820,13 @@ func (pm *pathManager) APIStaticSourcesGet(name string) (*defs.APIStaticSource, 
 	case <-pm.ctx.Done():
 		return nil, fmt.Errorf("terminated")
 	}
+}
+
+// APIPublishRefusalsGet is called by api.
+func (pm *pathManager) APIPublishRefusalsGet(name string) (*defs.APIPublishRefusal, error) {
+	refusal, ok := pm.refusals.get(name)
+	if !ok {
+		return nil, conf.ErrPathNotFound
+	}
+	return refusal, nil
 }

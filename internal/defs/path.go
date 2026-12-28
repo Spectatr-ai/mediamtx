@@ -21,6 +21,16 @@ func (e *PathNoStreamAvailableError) Error() string {
 	return fmt.Sprintf("no stream is available on path '%s'", e.PathName)
 }
 
+// PathAlreadyPublishingError is returned when a path already has a publisher that can't be overridden.
+type PathAlreadyPublishingError struct {
+	PathName string
+}
+
+// Error implements the error interface.
+func (e *PathAlreadyPublishingError) Error() string {
+	return fmt.Sprintf("someone is already publishing to path '%s'", e.PathName)
+}
+
 // Path is a path.
 type Path interface {
 	Name() string
