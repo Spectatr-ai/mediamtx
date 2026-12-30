@@ -18,6 +18,11 @@ var enums = []struct {
 	File         string
 }{
 	{
+		externalName: "PublishRefusalCode",
+		internalName: "APIPublishRefusalCode",
+		File:         filepath.Join("internal", "defs", "api_publish_refusal.go"),
+	},
+	{
 		externalName: "ErrorStatus",
 		internalName: "APIErrorStatus",
 		File:         filepath.Join("internal", "defs", "api.go"),

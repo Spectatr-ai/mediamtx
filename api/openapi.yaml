@@ -63,6 +63,14 @@ components:
         - $ref: "#/components/schemas/StaticSourceTypeSpecificSRT"
         - $ref: "#/components/schemas/StaticSourceTypeSpecificWebRTC"
 
+    PublishRefusalCode:
+      type: string
+      enum:
+        - notConfigured
+        - alreadyPublishing
+        - authenticationFailed
+        - rejected
+
     ErrorStatus:
       type: string
       enum:
@@ -1852,6 +1860,18 @@ components:
         remoteCandidate:
           type: string
 
+    PublishRefusal:
+      type: object
+      properties:
+        code:
+          $ref: "#/components/schemas/PublishRefusalCode"
+        error:
+          type: string
+        path:
+          type: string
+        time:
+          type: string
+
     Recording:
       type: object
       properties:
@@ -3467,6 +3487,45 @@ paths:
                 $ref: "#/components/schemas/Error"
         "404":
           description: path not found.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+        "500":
+          description: server error.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+
+  /v3/publishrefusals/get/{name}:
+    get:
+      operationId: publishRefusalsGet
+      tags: [Paths]
+      summary: returns the last refused publisher of a path.
+      description: ""
+      parameters:
+        - name: name
+          in: path
+          required: true
+          description: name of the path.
+          schema:
+            type: string
+      responses:
+        "200":
+          description: the request was successful.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/PublishRefusal"
+        "400":
+          description: invalid request.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+        "404":
+          description: no publisher was refused.
           content:
             application/json:
               schema:

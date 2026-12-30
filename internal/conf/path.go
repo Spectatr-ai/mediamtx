@@ -210,7 +210,17 @@ func FindPathConf(pathConfs map[string]*Path, name string) (*Path, []string, err
 		}
 	}
 
-	return nil, nil, fmt.Errorf("path '%s' is not configured", name)
+	return nil, nil, &PathNotConfiguredError{PathName: name}
+}
+
+// PathNotConfiguredError is returned when no configuration matches a path.
+type PathNotConfiguredError struct {
+	PathName string
+}
+
+// Error implements the error interface.
+func (e *PathNotConfiguredError) Error() string {
+	return fmt.Sprintf("path '%s' is not configured", e.PathName)
 }
 
 // Path is a path configuration.

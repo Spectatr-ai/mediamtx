@@ -74,7 +74,15 @@ func FromStream(
 			case *format.H265: //nolint:dupl
 				track := &mcmpegts.Track{Codec: &tscodecs.H265{}}
 
-				var dtsExtractor *h265.DTSExtractor
+				resyncer := &dtsResyncer{
+					newExtractor: func() dtsExtractor {
+						e := &h265.DTSExtractor{}
+						e.Initialize()
+						return e
+					},
+					isRandomAccess: h265.IsRandomAccess,
+					parent:         r.Parent,
+				}
 
 				addTrack(
 					media,
@@ -85,19 +93,17 @@ func FromStream(
 							return nil
 						}
 
-						if dtsExtractor == nil {
-							if !h265.IsRandomAccess(u.Payload.(unit.PayloadH265)) {
-								return nil
-							}
-							dtsExtractor = &h265.DTSExtractor{}
-							dtsExtractor.Initialize()
-							videoStarted = true
-							videoStartPTS = u.PTS
-						}
-
-						dts, err := dtsExtractor.Extract(u.Payload.(unit.PayloadH265), u.PTS)
+						dts, ok, err := resyncer.extract(u.Payload.(unit.PayloadH265), u.PTS)
 						if err != nil {
 							return err
+						}
+						if !ok {
+							return nil
+						}
+
+						if !videoStarted {
+							videoStarted = true
+							videoStartPTS = u.PTS
 						}
 
 						sconn.SetWriteDeadline(time.Now().Add(writeTimeout))
@@ -115,7 +121,15 @@ func FromStream(
 			case *format.H264: //nolint:dupl
 				track := &mcmpegts.Track{Codec: &tscodecs.H264{}}
 
-				var dtsExtractor *h264.DTSExtractor
+				resyncer := &dtsResyncer{
+					newExtractor: func() dtsExtractor {
+						e := &h264.DTSExtractor{}
+						e.Initialize()
+						return e
+					},
+					isRandomAccess: h264.IsRandomAccess,
+					parent:         r.Parent,
+				}
 
 				addTrack(
 					media,
@@ -126,21 +140,17 @@ func FromStream(
 							return nil
 						}
 
-						idrPresent := h264.IsRandomAccess(u.Payload.(unit.PayloadH264))
-
-						if dtsExtractor == nil {
-							if !idrPresent {
-								return nil
-							}
-							dtsExtractor = &h264.DTSExtractor{}
-							dtsExtractor.Initialize()
-							videoStarted = true
-							videoStartPTS = u.PTS
-						}
-
-						dts, err := dtsExtractor.Extract(u.Payload.(unit.PayloadH264), u.PTS)
+						dts, ok, err := resyncer.extract(u.Payload.(unit.PayloadH264), u.PTS)
 						if err != nil {
 							return err
+						}
+						if !ok {
+							return nil
+						}
+
+						if !videoStarted {
+							videoStarted = true
+							videoStartPTS = u.PTS
 						}
 
 						sconn.SetWriteDeadline(time.Now().Add(writeTimeout))

@@ -593,7 +593,7 @@ func (pa *path) doAddPublisher(req defs.PathAddPublisherReq) {
 
 	if pa.source != nil {
 		if !pa.conf.OverridePublisher {
-			req.Res <- defs.PathAddPublisherRes{Err: fmt.Errorf("someone is already publishing to path '%s'", pa.name)}
+			req.Res <- defs.PathAddPublisherRes{Err: &defs.PathAlreadyPublishingError{PathName: pa.name}}
 			return
 		}
 

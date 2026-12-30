@@ -52,6 +52,10 @@ func (m *testForwardDestsPathManager) APIForwardDestsGet(path string, id uuid.UU
 	return item, nil
 }
 
+func (*testForwardDestsPathManager) APIPublishRefusalsGet(string) (*defs.APIPublishRefusal, error) {
+	panic("unused")
+}
+
 func (*testForwardDestsPathManager) APIStaticSourcesGet(string) (*defs.APIStaticSource, error) {
 	return nil, conf.ErrPathNotFound
 }

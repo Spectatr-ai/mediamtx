@@ -2,6 +2,7 @@ package srt
 
 import (
 	"bufio"
+	"errors"
 	"fmt"
 	"net"
 	"reflect"
@@ -101,6 +102,48 @@ func TestAuthError(t *testing.T) {
 				require.Error(t, err)
 			}
 		})
+	}
+}
+
+func TestServerPublishWrongPassphrase(t *testing.T) {
+	refusals := make(chan error, 1)
+
+	s := &Server{
+		Address:           "127.0.0.1:8890",
+		ReadTimeout:       conf.Duration(10 * time.Second),
+		WriteTimeout:      conf.Duration(10 * time.Second),
+		UDPMaxPayloadSize: 1472,
+		PathManager: &test.PathManager{
+			FindPathConfImpl: func(_ defs.PathFindPathConfReq) (*defs.PathFindPathConfRes, error) {
+				return &defs.PathFindPathConfRes{Conf: &conf.Path{SRTPublishPassphrase: "correctpassphrase"}}, nil
+			},
+			AddPublishRefusalImpl: func(name string, err error) {
+				require.Equal(t, "teststream", name)
+				refusals <- err
+			},
+		},
+		Parent: test.NilLogger,
+	}
+	err := s.Initialize()
+	require.NoError(t, err)
+	defer s.Close()
+
+	for _, passphrase := range []string{"", "wrongpassphrase"} {
+		srtConf := srt.DefaultConfig()
+		srtConf.StreamId = "publish:teststream"
+		srtConf.Passphrase = passphrase
+
+		_, err = srt.Dial("srt", s.Address, srtConf)
+		require.Error(t, err)
+
+		select {
+		case refusal := <-refusals:
+			authErr, ok := errors.AsType[*auth.Error](refusal)
+			require.True(t, ok)
+			require.False(t, authErr.AskCredentials)
+		case <-time.After(2 * time.Second):
+			t.Fatal("the refusal was not recorded")
+		}
 	}
 }
 

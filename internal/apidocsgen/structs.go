@@ -171,6 +171,10 @@ var structs = []struct {
 		typ:          reflect.TypeOf(defs.APIForwardDestTypeSpecificWebRTC{}),
 	},
 	{
+		externalName: "PublishRefusal",
+		typ:          reflect.TypeOf(defs.APIPublishRefusal{}),
+	},
+	{
 		externalName: "Recording",
 		typ:          reflect.TypeOf(defs.APIRecording{}),
 	},
@@ -421,6 +425,9 @@ func isStructEnum(rt reflect.Type) bool {
 		return true
 
 	case reflect.TypeOf(conf.RTSPTransport{}):
+		return true
+
+	case reflect.TypeOf(defs.APIPublishRefusalCode("")):
 		return true
 
 	case reflect.TypeOf(defs.APIPathSourceType("")):

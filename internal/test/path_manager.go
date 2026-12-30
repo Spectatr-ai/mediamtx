@@ -10,6 +10,8 @@ type PathManager struct {
 	DescribeImpl     func(req defs.PathDescribeReq) (*defs.PathDescribeRes, error)
 	AddPublisherImpl func(req defs.PathAddPublisherReq) (*defs.PathAddPublisherRes, error)
 	AddReaderImpl    func(req defs.PathAddReaderReq) (*defs.PathAddReaderRes, error)
+
+	AddPublishRefusalImpl func(name string, err error)
 }
 
 // FindPathConf implements PathManager.
@@ -30,4 +32,9 @@ func (pm *PathManager) AddPublisher(req defs.PathAddPublisherReq) (*defs.PathAdd
 // AddReader implements PathManager.
 func (pm *PathManager) AddReader(req defs.PathAddReaderReq) (*defs.PathAddReaderRes, error) {
 	return pm.AddReaderImpl(req)
+}
+
+// AddPublishRefusal implements PathManager.
+func (pm *PathManager) AddPublishRefusal(name string, err error) {
+	pm.AddPublishRefusalImpl(name, err)
 }

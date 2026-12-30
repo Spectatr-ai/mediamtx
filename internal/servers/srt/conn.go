@@ -167,6 +167,7 @@ func (c *conn) runPublish(streamID *streamID) error {
 
 	err = srtCheckPassphrase(c.connReq, res.Conf.SRTPublishPassphrase)
 	if err != nil {
+		c.pathManager.AddPublishRefusal(streamID.path, &auth.Error{Wrapped: err})
 		c.connReq.Reject(srt.REJ_PEER)
 		return err
 	}

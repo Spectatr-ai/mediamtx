@@ -13,6 +13,7 @@ type APIPathManager interface {
 	APIForwardDestsList(string) (*APIForwardDestList, error)
 	APIForwardDestsGet(string, uuid.UUID) (*APIForwardDest, error)
 	APIStaticSourcesGet(string) (*APIStaticSource, error)
+	APIPublishRefusalsGet(string) (*APIPublishRefusal, error)
 }
 
 // APIPathSourceType is the type of a path source.

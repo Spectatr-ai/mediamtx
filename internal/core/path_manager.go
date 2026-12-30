@@ -95,6 +95,7 @@ type pathManager struct {
 	wg        sync.WaitGroup
 	hlsServer *hls.Server
 	paths     map[string]*path
+	refusals  publishRefusals
 
 	// in
 	chReloadConf          chan map[string]*conf.Path
@@ -583,6 +584,9 @@ func (pm *pathManager) FindPathConf(req defs.PathFindPathConfReq) (*defs.PathFin
 	case pm.chFindPathConf <- req:
 		res := <-req.Res
 		if res.Err != nil {
+			if req.AccessRequest.Publish {
+				pm.refusals.add(req.AccessRequest.Name, res.Err)
+			}
 			if terr, ok := errors.AsType[*auth.Error](res.Err); ok && !terr.AskCredentials {
 				auth.LogAndDelayError(req.Author, terr)
 			}
@@ -629,6 +633,7 @@ func (pm *pathManager) AddPublisher(req defs.PathAddPublisherReq) (*defs.PathAdd
 	case pm.chAddPublisher <- req:
 		res1 := <-req.Res
 		if res1.Err != nil {
+			pm.refusals.add(req.AccessRequest.Name, res1.Err)
 			if terr, ok := errors.AsType[*auth.Error](res1.Err); ok && !terr.AskCredentials {
 				auth.LogAndDelayError(req.Author, terr)
 			}
@@ -637,8 +642,10 @@ func (pm *pathManager) AddPublisher(req defs.PathAddPublisherReq) (*defs.PathAdd
 
 		res2, err := res1.Path.(*path).addPublisher(req)
 		if err != nil {
+			pm.refusals.add(req.AccessRequest.Name, err)
 			return nil, err
 		}
+		pm.refusals.remove(req.AccessRequest.Name)
 
 		res2.Path = res1.Path
 		res2.User = res1.User
@@ -814,4 +821,18 @@ func (pm *pathManager) APIStaticSourcesGet(name string) (*defs.APIStaticSource, 
 	case <-pm.ctx.Done():
 		return nil, fmt.Errorf("terminated")
 	}
+}
+
+// AddPublishRefusal is called by a server that refuses a publisher by itself.
+func (pm *pathManager) AddPublishRefusal(name string, err error) {
+	pm.refusals.add(name, err)
+}
+
+// APIPublishRefusalsGet is called by api.
+func (pm *pathManager) APIPublishRefusalsGet(name string) (*defs.APIPublishRefusal, error) {
+	refusal, ok := pm.refusals.get(name)
+	if !ok {
+		return nil, conf.ErrPathNotFound
+	}
+	return refusal, nil
 }
