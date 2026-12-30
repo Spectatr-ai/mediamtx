@@ -21,12 +21,16 @@ type publishRefusals struct {
 
 func (p *publishRefusals) add(name string, err error) {
 	// credentials are requested by returning an error to publishers that did not provide them.
-	if _, ok := errors.AsType[*auth.Error](err); ok {
+	authErr, isAuthErr := errors.AsType[*auth.Error](err)
+	if isAuthErr && authErr.AskCredentials {
 		return
 	}
 
-	code := defs.APIPublishRefusalCodeRejected
-	if _, ok := errors.AsType[*conf.PathNotConfiguredError](err); ok {
+	code, message := defs.APIPublishRefusalCodeRejected, err.Error()
+	if isAuthErr {
+		// the original message may contain secrets, like the reply of the authentication server.
+		code, message = defs.APIPublishRefusalCodeAuthenticationFailed, "authentication failed"
+	} else if _, ok := errors.AsType[*conf.PathNotConfiguredError](err); ok {
 		code = defs.APIPublishRefusalCodeNotConfigured
 	} else if _, ok = errors.AsType[*defs.PathAlreadyPublishingError](err); ok {
 		code = defs.APIPublishRefusalCodeAlreadyPublishing
@@ -41,7 +45,14 @@ func (p *publishRefusals) add(name string, err error) {
 	if _, ok := p.byPath[name]; !ok && len(p.byPath) >= maxPublishRefusals {
 		p.removeOldest()
 	}
-	p.byPath[name] = defs.APIPublishRefusal{Path: name, Time: time.Now(), Code: code, Error: err.Error()}
+	p.byPath[name] = defs.APIPublishRefusal{Path: name, Time: time.Now(), Code: code, Error: message}
+}
+
+func (p *publishRefusals) remove(name string) {
+	p.mutex.Lock()
+	defer p.mutex.Unlock()
+
+	delete(p.byPath, name)
 }
 
 func (p *publishRefusals) get(name string) (*defs.APIPublishRefusal, bool) {

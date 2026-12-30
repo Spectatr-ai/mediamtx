@@ -427,6 +427,9 @@ func isStructEnum(rt reflect.Type) bool {
 	case reflect.TypeOf(conf.RTSPTransport{}):
 		return true
 
+	case reflect.TypeOf(defs.APIPublishRefusalCode("")):
+		return true
+
 	case reflect.TypeOf(defs.APIPathSourceType("")):
 		return true
 

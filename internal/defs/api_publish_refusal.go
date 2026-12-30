@@ -7,9 +7,10 @@ type APIPublishRefusalCode string
 
 // refusal codes.
 const (
-	APIPublishRefusalCodeNotConfigured     APIPublishRefusalCode = "notConfigured"
-	APIPublishRefusalCodeAlreadyPublishing APIPublishRefusalCode = "alreadyPublishing"
-	APIPublishRefusalCodeRejected          APIPublishRefusalCode = "rejected"
+	APIPublishRefusalCodeNotConfigured        APIPublishRefusalCode = "notConfigured"
+	APIPublishRefusalCodeAlreadyPublishing    APIPublishRefusalCode = "alreadyPublishing"
+	APIPublishRefusalCodeAuthenticationFailed APIPublishRefusalCode = "authenticationFailed"
+	APIPublishRefusalCodeRejected             APIPublishRefusalCode = "rejected"
 )
 
 // APIPublishRefusal is the last refused publisher of a path.

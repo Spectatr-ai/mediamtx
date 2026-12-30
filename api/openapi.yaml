@@ -68,6 +68,7 @@ components:
       enum:
         - notConfigured
         - alreadyPublishing
+        - authenticationFailed
         - rejected
 
     ErrorStatus:
@@ -1863,7 +1864,7 @@ components:
       type: object
       properties:
         code:
-          type: string
+          $ref: "#/components/schemas/PublishRefusalCode"
         error:
           type: string
         path:

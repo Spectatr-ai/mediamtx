@@ -68,6 +68,7 @@ type serverPathManager interface {
 	FindPathConf(req defs.PathFindPathConfReq) (*defs.PathFindPathConfRes, error)
 	AddPublisher(req defs.PathAddPublisherReq) (*defs.PathAddPublisherRes, error)
 	AddReader(req defs.PathAddReaderReq) (*defs.PathAddReaderRes, error)
+	AddPublishRefusal(name string, err error)
 }
 
 type serverParent interface {
